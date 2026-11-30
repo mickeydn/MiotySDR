@@ -1,5 +1,4 @@
 #include "tsma.h"
-#include "phy.h"
 
 /*
  * Uplink TSMA Pattern Group 1 (UPG1), ETSI TS 103 357-2 p.102.
