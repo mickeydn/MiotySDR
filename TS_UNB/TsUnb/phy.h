@@ -3,6 +3,7 @@
 
 #include <stdint.h>    
 #include "radio_burst.h"
+#include "tsunb_defs.h"
 
 #define TSUNBPHY_CRC8_POLY          0x9B
 
@@ -40,16 +41,10 @@
 
 #define TSUNBPHY_OVERHEAD           4       /* Header CRC, Payload CRC, PSI, MMODE + tail byte */
 #define TSUNBPHY_MAX_FEC_BYTES      777     /* 3 * (TSUNBPHY_MAX_PSDU_LENGTH + TSUNBPHY_OVERHEAD) */
-#define TSUNBPHY_DATABITS_BURST     24  
-#define TSUNBPHY_PILOT_BITS         12
 #define TSUNBPHY_MAX_BURSTS         259     /* TSUNBPHY_MAX_PSDU_LENGTH + TSUNBPHY_OVERHEAD */
 
-//interleaver defines
-#define TSUNBPHY_CORE_FRAME_BURSTS  24
-#define TSUNBPHY_FRAME_FIRST_HALF   288     //count of bits in first half of frame (24 * 12 bits)
+//interleaver defines (burst and frame sizes are in tsunb_defs.h)
 #define TSUNBPHY_ILV_INIT_SHIFT     48      //bits shifted before interleaving
-#define TSUNBPHY_TOTAL_SYMBOLS_BURST  36
-#define TSUNBPHY_SYMBOLS_PER_HALF_BURST  12
 
 
 

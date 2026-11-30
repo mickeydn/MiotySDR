@@ -1,7 +1,6 @@
 #include "trx_mrsubg.h"
-#include "tsma.h"              /* TSUNBTSMA_FC_HZ */
+#include "tsunb_defs.h"        /* TSUNBTSMA_FC_HZ, TSUNBPHY_TOTAL_SYMBOLS_BURST */
 #include "stm32wl3x_hal.h"     /* MRSUBG HAL: SMRSubGConfig_t, HAL_MRSubG_Init, ... */
-#include "phy.h"
 
 void trx_mrsubg_init(void){
     SMRSubGConfig_t cfg = {0};

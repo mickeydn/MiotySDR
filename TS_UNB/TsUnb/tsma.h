@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 #include "radio_burst.h"
+#include "tsunb_defs.h"     /* TSUNBTSMA_FC_HZ, TSUNBPHY_CORE_FRAME_BURSTS */
 
-#define TSUNBTSMA_FC_HZ            868180000UL
 #define TSUNBTSMA_B_C0_MILLIHZ             2380371 //carrier spacing in milli hz to avoid floating point operations
 #define TSUNBTSMA_CENTER_CARRIER            12
 #define TSUNBTSMA_CARRIER_COUNT    24     //number of carriers in a frame
