@@ -108,7 +108,7 @@ target_link_options(${PROJECT_NAME} PUBLIC
         --specs=nano.specs
         -T${CMAKE_CURRENT_BINARY_DIR}/STM32WL33CCVX_FLASH.ld
         --specs=nosys.specs
-        -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/MRSUBG_Skeleton.map
+        -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/ED_driver_testprogram.map
         -static
     >
 
@@ -117,7 +117,7 @@ target_link_options(${PROJECT_NAME} PUBLIC
         --specs=nano.specs
         -T${CMAKE_CURRENT_BINARY_DIR}/STM32WL33CCVX_FLASH.ld
         --specs=nosys.specs
-        -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/MRSUBG_Skeleton.map
+        -Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/ED_driver_testprogram.map
         -static
     >
 
