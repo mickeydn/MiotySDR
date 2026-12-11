@@ -72,11 +72,11 @@ void tsma_apply(radio_burst_t* const bursts, uint16_t num_bursts,
                 uint8_t pattern, uint8_t payload_crc){
 
     if (pattern >= TSUNBTSMA_PATTERNS) {
-        return; //her kan man adde en fejlkode hvis det er
+        return; 
     }
     int8_t c_rf = tsma_carrier_offset(payload_crc);
 
-    //this is for the core frame
+    //core frame
     for (uint8_t s = 0; s < TSUNBPHY_CORE_FRAME_BURSTS; s++) {
         bursts[s].freq_hz = tsma_burst_freq(tsma_c_rb[pattern][s], c_rf);
 
@@ -84,8 +84,6 @@ void tsma_apply(radio_burst_t* const bursts, uint16_t num_bursts,
             bursts[s].t_rb = tsma_t_rb[pattern][s];
         }
     }
-
-    // TODO: extension frame (bursts 24..num_bursts-1) uses the LFSR, ETSI 4.7.6.1.7
 
     //the last burst of the frame has no next burst
     bursts[num_bursts - 1].t_rb = 0;
