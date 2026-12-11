@@ -31,8 +31,8 @@ extern "C" {
 #define USE_NUCLEO_64      1U
 
 /* Usage of COM feature */
-#define USE_BSP_COM_FEATURE 0U
-#define USE_COM_LOG         0U
+#define USE_BSP_COM_FEATURE 1U
+#define USE_COM_LOG         1U
 
 /* Button interrupt priorities */
 #define BSP_B1_IT_PRIORITY 0x0FUL  /* Default is lowest priority level */

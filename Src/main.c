@@ -23,9 +23,13 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "phy.h"
+#include "tsma.h"
 #include "test_packets.h"
 #include "stm32wl3x_nucleo.h"
 #include "trx_mrsubg.h"
+#include <stdio.h>
+#include "test_print.h"
+#include "test_loss.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +50,8 @@ typedef enum {
 /* USER CODE BEGIN PD */
 #define APP_AUTO_INTERVAL_MS   40000   // time between uplinks in auto mode
 #define APP_LONG_PRESS_MS      1000    // B1 held this long = class A uplink
-#define APP_TSMA_PATTERN       0       // fixed TSMA pattern (0..7)
+#define APP_TSMA_PATTERN       0       // fixed TSMA pattern in trigger mode (0..7)
+#define APP_DROP_BURSTS        0       // TEST: random bursts removed per uplink (0 = none, max 23)
 
 /* USER CODE END PD */
 
@@ -58,12 +63,15 @@ typedef enum {
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-static radio_burst_t bursts[TSUNBPHY_MAX_BURSTS];
+static radio_burst_t bursts[TSUNBPHY_CORE_FRAME_BURSTS];   // enough for the core frame (24 bursts)
 static uint16_t num_bursts;
 
 // index of the next precomputed packet (packet counter = TEST_PACKETS_START_COUNTER + index);
 // RAM only, so it restarts at 0 after a reset
-static uint16_t packet_index = 1;
+static uint16_t packet_index = 0;
+
+// TSMA pattern for the next auto mode uplink; changes every frame (ETSI p.104: use at least 6 of 8)
+static uint8_t auto_pattern = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -117,17 +125,28 @@ static press_t b1_press_type(void){
  * @brief  Transmit the next precomputed uplink (new packet counter each time).
  *         Class Z and class A share one counter sequence.
  * @param  class_a  0 = class Z, 1 = class A (requests a downlink)
+ * @param  pattern  TSMA pattern 0..7 (p = 1..8 in the standard)
  */
-static void send_uplink(uint8_t class_a){
+static void send_uplink(uint8_t class_a, uint8_t pattern){
     const uint8_t *mpdu = class_a ? test_packets_class_a[packet_index]
                                   : test_packets_class_z[packet_index];
     // wraps around after the last packet (the base station will then reject them as replays)
     packet_index = (uint16_t)((packet_index + 1u) % TEST_PACKETS_COUNT);
 
-    num_bursts = phy_encode(bursts, mpdu, TEST_PACKETS_MPDU_LEN, APP_TSMA_PATTERN);
+    num_bursts = phy_encode(bursts, mpdu, TEST_PACKETS_MPDU_LEN, pattern);
     if (num_bursts == 0){
         return;
     }
+
+    // TEST: print every PHY step to the terminal (analysis scripts 1 and 8)
+    printf("--- packet %u, class %c, pattern %u ---\r\n",
+           (unsigned)((packet_index + TEST_PACKETS_COUNT - 1u) % TEST_PACKETS_COUNT),
+           class_a ? 'A' : 'Z', pattern + 1u);
+    test_print_phy_steps(mpdu, TEST_PACKETS_MPDU_LEN, pattern, bursts, num_bursts);
+
+    // TEST: emulate burst loss (noise, collisions) by not sending some random bursts
+    num_bursts = test_loss_drop_bursts(bursts, num_bursts, APP_DROP_BURSTS);
+
     BSP_LED_On(LED_BLUE);                        // blue: transmitting
     trx_mrsubg_transmit(bursts, num_bursts);
     BSP_LED_Off(LED_BLUE);
@@ -170,6 +189,12 @@ int main(void)
 
   /* USER CODE BEGIN 2 */
   trx_mrsubg_init();
+
+  // TEST: printf to the ST-Link virtual COM port, 115200 8N1
+  COM_InitTypeDef com = {115200, COM_WORDLENGTH_8B, COM_STOPBITS_1, COM_PARITY_NONE, COM_HWCONTROL_NONE};
+  BSP_COM_Init(COM1, &com);
+  setvbuf(stdout, NULL, _IONBF, 0);    // send every character right away
+
   BSP_PB_Init(B1, BUTTON_MODE_GPIO);
   BSP_PB_Init(B2, BUTTON_MODE_GPIO);
   BSP_LED_Init(LED_BLUE);
@@ -209,14 +234,15 @@ int main(void)
     // B1 in trigger mode: short press = class Z uplink, long press = class A uplink (ignored in auto mode)
     press_t b1 = b1_press_type();
     if (app_mode == APP_MODE_TRIGGER && b1 == PRESS_SHORT) {
-        send_uplink(0);
+        send_uplink(0, APP_TSMA_PATTERN);
     }
     if (app_mode == APP_MODE_TRIGGER && b1 == PRESS_LONG) {
-        send_uplink(1);
+        send_uplink(1, APP_TSMA_PATTERN);
     }
     if (app_mode == APP_MODE_AUTO && (HAL_GetTick() - last_tx) >= APP_AUTO_INTERVAL_MS) {
         last_tx = HAL_GetTick();
-        send_uplink(0);                         // auto mode sends class Z
+        send_uplink(0, auto_pattern);           // auto mode sends class Z
+        auto_pattern = (uint8_t)((auto_pattern + 1u) % TSUNBTSMA_PATTERNS);   // next frame uses the next pattern
     }
 
     HAL_Delay(10);                          // simple debounce: poll every 10 ms
