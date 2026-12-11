@@ -1,7 +1,3 @@
-/**
- * @file    bit_access.c
- * @brief   Read and write single bits in a byte array, MSB first.
- */
 #include "bit_access.h"
 
 uint8_t bit_read(const uint8_t *data, uint16_t bit_idx)
@@ -13,7 +9,6 @@ uint8_t bit_read(const uint8_t *data, uint16_t bit_idx)
 
 void bit_write(uint8_t* const data, uint16_t bit_idx, uint8_t bit)
 {
-
     uint16_t byte_idx = bit_idx / 8;
     uint8_t bit_pos = 7 - (bit_idx % 8);
     uint8_t mask = 1 << bit_pos;
